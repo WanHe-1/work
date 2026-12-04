@@ -5,8 +5,6 @@ import math
 import serial
 import time
 
-# ==================== 基本参数 ====================
-
 CAMERA_INDEX = 0
 SERIAL_PORT = 'COM3'
 BAUD_RATE = 9600
@@ -18,8 +16,7 @@ MIN_AREA = 1000
 CIRCLE_THRESHOLD = 0.75
 LOST_FRAMES = 10
 
-# ==================== Arduino 串口连接 ====================
-
+x
 arduino = None
 
 try:
@@ -35,7 +32,6 @@ try:
 except serial.SerialException:
     arduino = None
 
-# ==================== 摄像头初始化 ====================
 
 cap = cv2.VideoCapture(CAMERA_INDEX)
 
@@ -44,7 +40,6 @@ if not cap.isOpened():
         arduino.close()
     raise SystemExit
 
-# ==================== HSV 颜色配置 ====================
 
 colors = {
     'green': {
@@ -66,7 +61,6 @@ colors = {
     }
 }
 
-# ==================== 防重复发送状态 ====================
 
 detected_state = {
     'green': False,
@@ -80,7 +74,6 @@ lost_count = {
     'blue': 0
 }
 
-# ==================== 主程序 ====================
 
 try:
     while True:
@@ -101,7 +94,6 @@ try:
             'blue': False
         }
 
-        # ==================== 颜色识别 ====================
 
         for color_name, config in colors.items():
 
@@ -148,8 +140,6 @@ try:
 
                 circle_area = math.pi * radius * radius
                 rate = area / circle_area
-
-                # 只识别圆形餐盘
                 if rate < CIRCLE_THRESHOLD:
                     continue
 
@@ -157,7 +147,6 @@ try:
                 cy = int(center[1])
                 r = int(radius)
 
-                # 只绘制餐盘轮廓，不显示文字
                 cv2.circle(
                     img,
                     (cx, cy),
@@ -165,18 +154,13 @@ try:
                     config['draw_color'],
                     2
                 )
-
                 current_detected[color_name] = True
-
-        # ==================== 串口发送 ====================
 
         for color_name in colors:
 
             if current_detected[color_name]:
 
                 lost_count[color_name] = 0
-
-                # 首次识别到该颜色时发送一次
                 if not detected_state[color_name]:
 
                     detected_state[color_name] = True
@@ -195,7 +179,6 @@ try:
 
                     lost_count[color_name] += 1
 
-                    # 连续消失10帧后解除锁定
                     if lost_count[color_name] >= LOST_FRAMES:
 
                         detected_state[color_name] = False
