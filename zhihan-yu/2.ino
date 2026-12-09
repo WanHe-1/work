@@ -8,7 +8,6 @@ PN532 nfc(pn532i2c);
 
 #define OUTPUT_PIN 9
 
-// 指定卡片 UID
 uint8_t correctUID[] = {
   0x0A, 0x98, 0x65, 0x9D
 };
@@ -24,8 +23,6 @@ void setup() {
   Wire.begin();
   Wire.setClock(100000);
 
-  Serial.println("正在初始化 PN532...");
-
   nfc.begin();
 
   uint32_t version = nfc.getFirmwareVersion();
@@ -38,9 +35,7 @@ void setup() {
   }
 
   nfc.SAMConfig();
-
-  Serial.println("PN532 初始化成功！");
-  Serial.println("等待 NFC 卡片...");
+  Serial.println(" NFC...");
 }
 
 void loop() {
@@ -54,13 +49,15 @@ void loop() {
     300
   );
 
-  bool validCard = false;
-
   if (success) {
-    // 判断 UID 是否完全匹配
+
+    bool validCard = false;
+
+    // 判断 UID 长度
     if (uidLength == correctUIDLength) {
       validCard = true;
 
+      // 逐字节比较 UID
       for (uint8_t i = 0; i < uidLength; i++) {
         if (uid[i] != correctUID[i]) {
           validCard = false;
@@ -71,10 +68,11 @@ void loop() {
 
     if (validCard) {
       digitalWrite(OUTPUT_PIN, HIGH);
-      Serial.println("正确卡片！D9 = HIGH");
-    } else {
+      Serial.println("1");
+    } 
+    else {
       digitalWrite(OUTPUT_PIN, LOW);
-      Serial.println("错误卡片！D9 = LOW");
+      Serial.println("2");
     }
 
   } else {
