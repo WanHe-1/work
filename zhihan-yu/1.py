@@ -9,7 +9,6 @@ BAUD_RATE = 9600
 
 CAMERA_INDEX = 0
 
-# 人脸识别间隔
 DETECT_INTERVAL = 20
 
 camera_enabled = False

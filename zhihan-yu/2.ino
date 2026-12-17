@@ -28,7 +28,7 @@ void setup() {
   uint32_t version = nfc.getFirmwareVersion();
 
   if (!version) {
-    Serial.println("PN532 初始化失败！");
+    Serial.println("PN532 err！");
     while (1) {
       digitalWrite(OUTPUT_PIN, LOW);
     }
@@ -53,11 +53,9 @@ void loop() {
 
     bool validCard = false;
 
-    // 判断 UID 长度
     if (uidLength == correctUIDLength) {
       validCard = true;
 
-      // 逐字节比较 UID
       for (uint8_t i = 0; i < uidLength; i++) {
         if (uid[i] != correctUID[i]) {
           validCard = false;
@@ -65,7 +63,6 @@ void loop() {
         }
       }
     }
-
     if (validCard) {
       digitalWrite(OUTPUT_PIN, HIGH);
       Serial.println("1");
@@ -76,7 +73,7 @@ void loop() {
     }
 
   } else {
-    // 没有检测到卡片
+
     digitalWrite(OUTPUT_PIN, LOW);
   }
 }
